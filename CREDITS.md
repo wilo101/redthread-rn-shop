@@ -1,7 +1,7 @@
 # Credits
 
 ## Design reference
-Layout, flows and tone follow the public Behance case study "Fashion E-Commerce Mobile App UI/UX Design" (https://www.behance.net/gallery/258164069/Fashion-E-Commerce-Mobile-App-UIUX-Design, credited to its owners as shown on that page). No image, logo, text or other asset from that project is embedded. Redthread is an independent study build and is not affiliated with the designers or with any brand.
+Layout, flows and tone follow the public Behance case study "Fashion E-Commerce Mobile App UI/UX Design" (https://www.behance.net/gallery/258164069/Fashion-E-Commerce-Mobile-App-UIUX-Design, credited to its owners as shown on that page). No image, logo, text or other asset from that project is embedded. Redthread is not affiliated with the designers or with any brand.
 
 **Name substitution.** The reference uses a real retailer's name and logo. Redthread uses the neutral working name "Redthread" and its own drawn launcher mark instead. No third-party trademark is used as the app name.
 
@@ -30,7 +30,7 @@ Source photos are kept in assets/src_photos (downscaled to 1400 px wide to keep 
 | tank | Ev (Unsplash).jpg | Kelly Searle kellysearle | CC0 | https://commons.wikimedia.org/wiki/File:Ev_(Unsplash).jpg |
 | cap | Skater Girl (Unsplash).jpg | Sergey Fediv sergeymf | CC0 | https://commons.wikimedia.org/wiki/File:Skater_Girl_(Unsplash).jpg |
 
-CC0 does not require credit; it is given anyway. Some photos show third-party prints on clothing (for example a slogan on the sweat); product names were written from what is visible. The people in the photos are not Redthread models and the products are not real items for sale.
+CC0 does not require credit; it is given anyway. Some photos show third-party prints on clothing (for example a slogan on the sweat); product names were written from what is visible. The people in the photos are not Redthread models.
 
 ## Icons and launcher mark
 Drawn for this project by tools/gen_assets.py. No icon pack.
