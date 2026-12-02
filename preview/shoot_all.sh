@@ -2,7 +2,7 @@
 # usage: bash preview/shoot_all.sh   (run from project root after: node preview/build.mjs)
 export NODE_PATH=../Langvi/node_modules
 BAG='data={"bag":[{"pid":"tank","size":"S","colour":"White","qty":1},{"pid":"denim","size":"M","colour":"Indigo","qty":1}],"favs":["hood","slip","denim"]}'
-ORD='data={"orders":[{"id":"RT-1001","lines":[{"pid":"tank","size":"S","colour":"White","qty":1},{"pid":"slip","size":"S","colour":"Midnight","qty":1}],"subtotal":114,"shipping":0,"discount":0,"total":123,"placedAt":"2026-11-29T10:00:00.000Z","stage":2,"ship":{"name":"Alex Morgan","address":"12 Example Street","city":"Cairo"}}],"favs":["hood"]}'
+ORD='data={"orders":[{"id":"RT-1001","lines":[{"pid":"tank","size":"S","colour":"White","qty":1},{"pid":"slip","size":"S","colour":"Midnight","qty":1}],"subtotal":114,"shipping":0,"discount":0,"total":123,"placedAt":"2026-11-29T10:00:00.000Z","stage":2,"ship":{"name":"Sam Rivera","address":"12 Example Street","city":"Cairo"}}],"favs":["hood"]}'
 CLICK() { echo "document.querySelector('[aria-label=\"$1\"]').click()"; }
 PH=${1:-all}
 if [ $PH = all ] || [ $PH = a ]; then
