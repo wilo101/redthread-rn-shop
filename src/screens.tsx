@@ -101,7 +101,7 @@ export function Auth({go, back, mode, say}: Nav & {mode: 'in' | 'up'}) {
           <T style={{color: C.cream, marginTop: 6}}>{up ? 'Make an account on this device to save favourites and orders.' : 'Sign in with the account you made on this device.'}</T>
         </View>
         <View style={{padding: 20}}>
-          {up ? <Field label="Full name" value={name} onChange={setName} placeholder="Alex Morgan" testID="name" /> : null}
+          {up ? <Field label="Full name" value={name} onChange={setName} placeholder="Sam Rivera" testID="name" /> : null}
           <Field label="Email" value={email} onChange={setEmail} placeholder="you@example.com" keyboard="email-address" testID="email" />
           <Field label="Password" value={pw} onChange={setPw} secure placeholder="At least 8 characters" testID="pw" />
           {err ? <View style={{marginBottom: 12}}><Msg text={err} /></View> : null}
@@ -143,10 +143,10 @@ export function Explore(nav: Nav) {
   return (
     <ScrollView contentContainerStyle={PAD} showsVerticalScrollIndicator={false}>
       <View style={{...row, justifyContent: 'space-between'}}>
-        <T style={{fontFamily: F.semi, color: C.grey}}>{d.in && d.user ? `Hey, ${firstName(d.user.name)}` : 'Welcome'}</T>
+        <T style={{fontFamily: F.semi, color: C.grey}}>{d.in && d.user ? `Hi, ${firstName(d.user.name)}` : 'Welcome'}</T>
         <T style={{fontFamily: F.dispX, color: C.red, fontSize: 15}}>REDTHREAD</T>
       </View>
-      <H size={34} style={{marginTop: 6}}>Find your thing.</H>
+      <H size={34} style={{marginTop: 6}}>Dress for the week.</H>
       <Tap onPress={() => nav.go('list', {focus: true})} accessibilityRole="button" accessibilityLabel="Search" style={{...row, height: 48, borderRadius: 24, backgroundColor: C.white, borderWidth: 1.5, borderColor: C.line, paddingHorizontal: 16, marginTop: 14}}>
         <Ic n="search" c="g" s={18} /><T style={{marginLeft: 10, color: C.grey}}>Search for pieces</T>
       </Tap>
@@ -345,7 +345,7 @@ export function Bag({go, say}: Nav) {
   if (!d.bag.length) return <ScrollView contentContainerStyle={PAD}><H size={30}>Your bag.</H><Empty title="Your bag is empty" body="Nothing here yet. Find something you love." cta="Start exploring" onCta={() => go('explore')} /></ScrollView>;
   return (
     <ScrollView contentContainerStyle={PAD} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-      <H size={30}>Good choices.</H>
+      <H size={30}>Your picks.</H>
       <T style={{color: C.grey, marginTop: 4, marginBottom: 12}}>{t.count} item{t.count === 1 ? '' : 's'} in your bag</T>
       {d.bag.map(l => {
         const p = byId(l.pid); const k = lineKey(l);
