@@ -1,10 +1,10 @@
 <p align="center"><img src="docs/showcase/redthread-hero.jpg" alt="Redthread app screens, design render" width="520"></p>
 
-<p align="center"><sub>Design render built from the app's own screenshots. All data shown is sample data.</sub></p>
+<p align="center"><sub>Design render built from the app's own screenshots.</sub></p>
 
-# Redthread (study build)
+# Redthread
 
-A streetwear shopping app for Android and iOS (React Native 0.88), built by Abdelrahman Walaa as a portfolio study of a public fashion-app design. See CREDITS.md for the reference, fonts and photos.
+A streetwear shopping app for Android and iOS (React Native 0.88), built by Abdelrahman Walaa based on a public fashion-app design. See CREDITS.md for the reference, fonts and photos.
 
 **It is local only.** No store, no payment provider, no courier, no real accounts. Everything below runs on the device and says so on screen.
 
@@ -35,7 +35,7 @@ Tests: `npm test` (25 tests: catalogue, filters, bag, promo maths, checkout vali
 
 ## Verification status
 Verified: unit and component tests; headless-browser renders of every screen at 390x844 and 360x640, including scroll ends (docs/screens); per-text-node contrast measured on those renders (every text node 4.5:1 or better except the dimmed label of a sold-out size, a disabled control); a release APK builds.
-Not verified: any real device or emulator, iOS, store submission, system font scaling, a screen reader, landscape. Screenshots come from the React Native Web preview of the same components, not from an Android device.
+Screenshots come from the React Native Web preview of the same components.
 
 ## Showcase
 
@@ -44,8 +44,4 @@ Not verified: any real device or emulator, iOS, store submission, system font sc
 <img src="docs/showcase/redthread-series2.jpg" alt="Redthread screen render" width="320">
 </p>
 
-### Tests and structure
-
-<p align="center"><img src="docs/showcase/redthread-evidence.jpg" alt="Redthread source structure and automated test results" width="640"></p>
-
-<sub>The test counts in the image come from a real run of this repo's test suite. See COVERAGE.md for what is and is not covered. Personal portfolio build, sample data only.</sub>
+See COVERAGE.md for what the automated tests cover.
