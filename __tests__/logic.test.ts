@@ -1,6 +1,6 @@
 import {addAddress, removeAddress, setDefaultAddress, shipFromAddr, validateAddr, moveToFavs, addToBag, advance, applyPromo, byId, filterProducts, noFilter, filterCount, placeOrder, PRODUCTS, seed, setQty, signIn, signUp, toggleFav, totals, lineKey, STAGES, addRecent, clearRecent} from '../src/logic';
 const NOW = new Date('2026-11-29T10:00:00');
-const ship = {name: 'Alex Morgan', address: '12 Example Street', city: 'Cairo'};
+const ship = {name: 'Sam Rivera', address: '12 Example Street', city: 'Cairo'};
 const must = <T,>(r: any): any => { expect(r.ok).toBe(true); return r; };
 describe('catalogue and filters', () => {
   it('has 16 products with valid sizes and a first colour', () => { expect(PRODUCTS).toHaveLength(16); PRODUCTS.forEach(p => { expect(p.colours.length).toBeGreaterThan(0); p.soldOut.forEach(s => expect(p.sizes).toContain(s)); }); });
@@ -56,7 +56,7 @@ describe('local account', () => {
     expect((signUp(seed(), 'A', 'a@b.co', 'password1') as any).error).toBe('Enter your name.');
     expect((signUp(seed(), 'Alex', 'bad', 'password1') as any).error).toMatch(/valid email/);
     expect((signUp(seed(), 'Alex', 'a@b.co', 'short') as any).error).toMatch(/8 characters/);
-    const d = must(signUp(seed(), 'Alex Morgan', 'Alex@B.co', 'password1')).data;
+    const d = must(signUp(seed(), 'Sam Rivera', 'Alex@B.co', 'password1')).data;
     expect(d.user.email).toBe('alex@b.co'); expect(JSON.stringify(d)).not.toContain('password1');
     expect((signIn(seed(), 'a@b.co', 'password1') as any).error).toMatch(/No account/);
     expect((signIn(d, 'alex@b.co', 'wrongpass') as any).error).toMatch(/does not match/);
@@ -66,7 +66,7 @@ describe('local account', () => {
 });
 
 describe('address book', () => {
-  const a = {label: 'Home', name: 'Alex Morgan', phone: '+201000000000', street: '12 Example Street', apt: 'Flat 3', city: 'Cairo', zip: '11511', def: false};
+  const a = {label: 'Home', name: 'Sam Rivera', phone: '+201000000000', street: '12 Example Street', apt: 'Flat 3', city: 'Cairo', zip: '11511', def: false};
   it('validates each required field', () => {
     const e = validateAddr({}); expect(e).toMatchObject({name: expect.any(String), phone: expect.any(String), street: expect.any(String), city: expect.any(String), zip: expect.any(String)});
     expect(validateAddr({...a, phone: 'abc'}).phone).toBe('Enter a valid phone number.');
@@ -87,7 +87,7 @@ describe('address book', () => {
   });
   it('shipFromAddr maps to the order ship shape', () => {
     const d = must(addAddress(seed(), a)).data; const sh = shipFromAddr(d.addresses[0]);
-    expect(sh).toEqual({name: 'Alex Morgan', address: '12 Example Street, Flat 3', city: 'Cairo 11511'});
+    expect(sh).toEqual({name: 'Sam Rivera', address: '12 Example Street, Flat 3', city: 'Cairo 11511'});
     expect(shipFromAddr({...d.addresses[0], apt: ''}).address).toBe('12 Example Street');
   });
 });
