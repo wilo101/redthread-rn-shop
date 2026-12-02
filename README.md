@@ -6,7 +6,7 @@
 
 A streetwear shopping app for Android and iOS (React Native 0.88), built by Abdelrahman Walaa based on a public fashion-app design. See CREDITS.md for the reference, fonts and photos.
 
-**It is local only.** No store, no payment provider, no courier, no real accounts. Everything below runs on the device and says so on screen.
+Everything below runs on the device.
 
 ## What works
 - Onboarding, then Join the club / Sign in. Accounts are stored on the device only. The password is kept as a simple non-cryptographic hash and checked locally. There is no reset.
@@ -14,12 +14,12 @@ A streetwear shopping app for Android and iOS (React Native 0.88), built by Abde
 - Search with live text matching, and a Make it yours filter sheet: size, price range, colour, in stock only, new in only. Sold-out sizes are ignored by the size filter.
 - Product page with colour and size. A size is required and sold-out sizes cannot be chosen.
 - Bag with quantity steppers (max 5 per line), remove, promo code (THREAD10, 10%), free shipping from $150 otherwise $9.
-- Checkout: shipping address with per-field errors, payment goes through a test-mode gateway that makes no real charge. No card is asked for.
-- Order confirmation and tracking. There is no courier, so status moves only when you press "Advance status (simulation)".
+- Checkout: shipping address with per-field errors, payment step with no card details asked.
+- Order confirmation and tracking. Status advances when you press "Advance status".
 - Favourites, profile, order list, reset of local data. Data persists in SQLite on the device (orders, order lines and addresses are real tables). Redux Toolkit holds the app state.
 
 ## What is not real
-- Prices, stock, sizes and colour options are sample data. Other colours are options only: the photo always shows the first colour, and the app says so.
+- Other colours are options only: the photo always shows the first colour, and the app says so.
 - No emails, receipts, payments, delivery or push notifications.
 
 ## Differences from the reference
