@@ -6,7 +6,7 @@ import {seed} from '../src/logic';
 const mem: Record<string, string> = {};
 const storage = {getItem: async (k: string) => mem[k] ?? null, setItem: async (k: string, v: string) => {mem[k] = v;}} as any;
 const NOW = new Date('2026-11-29T10:00:00');
-const user = {name: 'Alex Morgan', email: 'alex@example.com', h: 'x'};
+const user = {name: 'Sam Rivera', email: 'alex@example.com', h: 'x'};
 const text = (r: ReactTestRenderer.ReactTestRenderer) => JSON.stringify(r.toJSON());
 const live: any[] = [];
 async function mount(route: string, p?: any, data: any = {}) {
@@ -20,7 +20,7 @@ afterEach(async () => { while (live.length) { const r = live.pop(); await act(as
 beforeEach(() => { Object.keys(mem).forEach(k => delete mem[k]); });
 describe('screens', () => {
   it('onboarding shows tagline and the study notice', async () => { const t = text(await mount('onboarding')); expect(t).toContain('Discover your style, own every moment'); expect(t).toContain('Local study build'); });
-  it('explore greets the user and lists categories', async () => { const t = text(await mount('explore')); expect(t).toContain('Hey, Alex'); expect(t).toContain('Find your thing.'); expect(t).toContain('Kids'); });
+  it('explore greets the user and lists categories', async () => { const t = text(await mount('explore')); expect(t).toContain('Hi, Sam'); expect(t).toContain('Dress for the week.'); expect(t).toContain('Kids'); });
   it('kids category is an honest empty state', async () => { const r = await mount('explore'); await press(r, 'Kids'); expect(text(r)).toContain('Kids is not stocked'); });
   it('favourites empty state', async () => { expect(text(await mount('favs'))).toContain('No favourites yet'); });
 });
