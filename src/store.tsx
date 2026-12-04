@@ -1,14 +1,11 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import {Platform} from 'react-native';
 import React, {createContext, useCallback, useContext, useEffect, useMemo, useRef, useState} from 'react';
 import {Provider as ReduxProvider, useSelector} from 'react-redux';
 import {makeStore} from './redux';
 import {ChargeResult, PayStage, PaymentGateway, TestGateway} from './gateway';
-import {openNativeDb, sqliteStorage} from './db';
+import type {Storage} from './db';
 import {addAddress, addRecent, clearRecent, addToBag, advance, applyPromo, Data, moveToFavs, NewAddr, placeOrder, removeAddress, Res, seed, setDefaultAddress, setQty, Ship, signIn, signOut, signUp, toggleFav} from './logic';
 
 export const KEY = 'redthread-study.v1';
-type Storage = {getItem: (k: string) => Promise<string | null>; setItem: (k: string, v: string) => Promise<void>};
 type Ctx = {
   d: Data; now: Date; ready: boolean; pay: (total: number, key: string, onStage?: (s: PayStage) => void) => Promise<ChargeResult>; gatewayLabel: string; gatewayKind: 'local' | 'tap';
   signUp: (n: string, e: string, p: string) => string | null; signIn: (e: string, p: string) => string | null; signOut: () => void; markSeen: () => void;
@@ -19,16 +16,13 @@ type Ctx = {
 const AppCtx = createContext<Ctx>(null as unknown as Ctx);
 export const useApp = () => useContext(AppCtx);
 
-const nativeStore = (): Storage => { try { return sqliteStorage(openNativeDb()); } catch { return AsyncStorage as unknown as Storage; } };
-
-export function Provider({children, clock, storage, initial, gateway}: {children: React.ReactNode; clock?: () => Date; storage?: Storage; initial?: Data; gateway?: PaymentGateway}) {
+export function Provider({children, clock, storage, initial, gateway}: {children: React.ReactNode; clock?: () => Date; storage: Storage; initial?: Data; gateway?: PaymentGateway}) {
   const rs = useMemo(() => makeStore(initial), []); // eslint-disable-line react-hooks/exhaustive-deps
   return <ReduxProvider store={rs.store}><Inner rs={rs} clock={clock} storage={storage} initial={initial} gateway={gateway}>{children}</Inner></ReduxProvider>;
 }
 
-function Inner({children, clock, storage, initial, gateway, rs}: {children: React.ReactNode; clock?: () => Date; storage?: Storage; initial?: Data; gateway?: PaymentGateway; rs: ReturnType<typeof makeStore>}) {
-  // Native: SQLite. Web preview only: AsyncStorage.
-  const store = useMemo(() => storage ?? (Platform.OS === 'web' ? (AsyncStorage as unknown as Storage) : nativeStore()), [storage]);
+function Inner({children, clock, storage, initial, gateway, rs}: {children: React.ReactNode; clock?: () => Date; storage: Storage; initial?: Data; gateway?: PaymentGateway; rs: ReturnType<typeof makeStore>}) {
+  const store = storage;
   const clockRef = useRef(clock ?? (() => new Date()));
   const gw = useRef<PaymentGateway>(gateway ?? new TestGateway());
   const d = useSelector((x: {data: Data}) => x.data);

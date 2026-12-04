@@ -1,15 +1,9 @@
 // SQLite persistence. Orders (with their lines) and addresses are real tables; the rest is key/value rows.
-// The native module is required lazily so Jest can inject Node SQLite. The SQLite file is not encrypted.
+// The database driver is supplied by the entry point. The SQLite file is not encrypted.
 type P = (string | number | null)[];
 export type SqlDb = {run(sql: string, params?: P): void; all(sql: string, params?: P): Record<string, any>[]};
 export type Storage = {getItem: (k: string) => Promise<string | null>; setItem: (k: string, v: string) => Promise<void>};
 
-export function openNativeDb(): SqlDb {
-  // eslint-disable-next-line @typescript-eslint/no-var-requires
-  const {open} = require('@op-engineering/op-sqlite');
-  const db = open({name: 'redthread.db'});
-  return {run: (sql, p) => { db.executeSync(sql, p); }, all: (sql, p) => (db.executeSync(sql, p).rows ?? []) as Record<string, any>[]};
-}
 const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS orders (pos INTEGER PRIMARY KEY, id TEXT NOT NULL, subtotal REAL NOT NULL, shipping REAL NOT NULL, discount REAL NOT NULL, total REAL NOT NULL, placed_at TEXT NOT NULL, stage INTEGER NOT NULL, ship TEXT NOT NULL)',
   'CREATE TABLE IF NOT EXISTS order_line (order_id TEXT NOT NULL, pos INTEGER NOT NULL, pid TEXT NOT NULL, size TEXT NOT NULL, colour TEXT NOT NULL, qty INTEGER NOT NULL)',

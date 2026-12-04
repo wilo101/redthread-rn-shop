@@ -27,6 +27,20 @@ test('sqlite storage round-trips orders, lines and addresses through real tables
   expect(db.all('SELECT count(*) AS n FROM address')[0].n).toBe(1);
   expect(json(JSON.parse((await st.getItem('k'))!))).toEqual(json(d));
 });
+test('Expo driver preserves the SQLite tables through its sync method boundary', async () => {
+  const db = nodeDb();
+  const open = jest.fn(() => ({runSync: db.run, getAllSync: db.all}));
+  jest.doMock('expo-sqlite', () => ({openDatabaseSync: open}));
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  const {openExpoStorage} = require('../src/db.expo');
+  const st = openExpoStorage();
+  expect(open).toHaveBeenCalledWith('redthread.db');
+  expect(await st.getItem('k')).toBeNull();
+  const d = withOrder();
+  await st.setItem('k', JSON.stringify(d));
+  expect(db.all('SELECT count(*) AS n FROM order_line')[0].n).toBe(1);
+  expect(json(JSON.parse((await st.getItem('k'))!))).toEqual(json(d));
+});
 test('a failed write rolls back', async () => {
   const db = nodeDb(); const st = sqliteStorage(db); const d: any = withOrder();
   await st.setItem('k', JSON.stringify(d));

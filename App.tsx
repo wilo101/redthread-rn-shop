@@ -2,6 +2,7 @@ import React, {useEffect, useRef, useState} from 'react';
 import {Animated, Easing, Platform, StatusBar, View} from 'react-native';
 import {Auth, Bag, Checkout, Explore, Favs, List, Onboarding, Orders, OrderDetail, Ordered, Product_, Profile} from './src/screens';
 import {Provider, useApp} from './src/store';
+import type {Storage} from './src/db';
 import {totals} from './src/logic';
 import {Linking} from 'react-native';
 import {PAYMENT_API_URL} from './src/config';
@@ -71,4 +72,4 @@ export function Shell({initial, toast0}: {initial?: Route[]; toast0?: string}) {
   );
 }
 const gateway = PAYMENT_API_URL ? new TapGateway({baseUrl: PAYMENT_API_URL, openUrl: u => Linking.openURL(u)}) : undefined;
-export default function App() { return <Provider gateway={gateway}><Shell /></Provider>; }
+export default function App({storage}: {storage: Storage}) { return <Provider gateway={gateway} storage={storage}><Shell /></Provider>; }

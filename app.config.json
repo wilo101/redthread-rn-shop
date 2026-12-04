@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "Redthread",
+    "slug": "redthread-study",
+    "version": "0.0.1",
+    "orientation": "portrait",
+    "platforms": [
+      "android",
+      "ios",
+      "web"
+    ],
+    "android": {
+      "package": "dev.walaa.redthreadstudy"
+    },
+    "ios": {
+      "bundleIdentifier": "dev.walaa.redthreadstudy"
+    }
+  }
+}

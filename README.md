@@ -24,14 +24,43 @@ Copy `.env.example` to `.env`, set `TAP_SECRET_KEY` to your own Tap test secret 
 ## Differences from the reference
 This is my own implementation, not a copy. The reference is photo-led with cut-out models on coloured circles. Redthread uses licensed street and fashion photos in circles and arches on tinted rings, so the look is similar but not identical. The reference's Kids range, per-product model shots and its exact illustrations are not reproduced. The type is Syne and Archivo, not the reference's typeface. Screens drawn from small thumbnails (filter sheet, order tracking, confirmation, orders list, favourites empty state) are my interpretation. Nothing here claims an exact match.
 
-## Run
+## Run with Expo
+
+Use Node.js 22.13+ (or 24.3+) and Expo Go compatible with Expo SDK 58.
+
+```sh
+npm ci
+npm start
 ```
-npm install
-npx react-native start
-npx react-native run-android
-```
-Tests: `npm test` (25 tests: catalogue, filters, bag, promo maths, checkout validation, order stages, local account, and screen flows through the rendered component tree).
+
+Open the QR code in Expo Go on iOS or Android. Use the same network as Metro,
+or try `npm start -- --tunnel` if the phone cannot reach your computer.
+Run `npm run web` for the browser, `npm run export` to export Android, iOS,
+and web bundles, or `npm test -- --runInBand` to run the local tests.
+
+Expo Go uses Expo SQLite for native persistence. The same order, order-line,
+address and key/value schema is retained; data is stored in the Expo Go app
+container and does not migrate from a previous standalone Android installation.
+The web version stores this demo data in browser local storage. Do not enter
+real credentials or payment details. Checkout uses the included test gateway
+by default, and does not need a server or secrets for this demo.
+
+### Legacy bare Android checkout
+
+The original Android source is still available. For that target use
+`npm run legacy:start` and `npm run legacy:android`. The Expo Go and export
+commands do not regenerate or install a standalone native project. Do not run
+`expo prebuild --clean` in this working tree because it replaces the tracked
+legacy Android source.
 
 ## Verification status
-Verified: unit and component tests; headless-browser renders of every screen at 390x844 and 360x640, including scroll ends (docs/screens); per-text-node contrast measured on those renders (every text node 4.5:1 or better except the dimmed label of a sold-out size, a disabled control); a release APK builds.
-Not verified: any real device or emulator, iOS, store submission, system font scaling, a screen reader, landscape. Screenshots come from the React Native Web preview of the same components, not from an Android device.
+
+The Expo SDK 58 configuration exports Android, iOS and web bundles. The web
+export was exercised in Chromium: onboarding, catalogue search, choosing a
+size, adding an item to the bag and restoring the bag after a page reload.
+The Jest tests also cover the checkout simulation and SQL persistence. This
+demo was not tested with Expo Go on a physical phone or emulator, or packaged
+as a new standalone Expo build.
+
+The legacy screenshots in `docs/screens` came from a React Native Web preview,
+not a physical Android device.
