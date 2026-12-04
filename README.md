@@ -16,7 +16,7 @@ A streetwear shopping app for Android and iOS (React Native 0.88), built by Abde
 
 ## What is not real
 - Prices, stock, sizes and colour options are sample data. Other colours are options only: the photo always shows the first colour, and the app says so.
-- No emails, receipts, delivery or push notifications. Tap runs in sandbox mode only: no real money moves. The integration is covered by automated tests (client and server, with Tap's API faked). A completed sandbox charge from a browser was not captured, so it is not claimed.
+- No emails, receipts, delivery or push notifications. Tap runs in sandbox mode only: no real money moves. The integration is covered by automated tests (client and server, with Tap's API faked). Separately, one sandbox charge was run against Tap's real API with Tap's test card (token API, then Tap's 3-D Secure test page) and reached status CAPTURED: see `docs/evidence/tap-captured-charge.json`. That charge was made on Tap's shared sandbox merchant, not a merchant account of mine, and not through the app's own screens. The app's hosted-checkout flow itself was not completed end to end in a browser. The `docs/screens/tap-*.png` images show the app's checkout states against a local stand-in server, not live Tap responses.
 
 ## Payments setup (Tap, sandbox)
 Copy `.env.example` to `.env`, set `TAP_SECRET_KEY` to your own Tap test secret key, run `node server/index.js`, and set `PAYMENT_API_URL` in `src/config.ts` to the server address. Keys are never committed.

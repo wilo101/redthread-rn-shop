@@ -22,7 +22,7 @@ How each board of the reference design (15 boards, fashion e-commerce case study
 
 ## Honesty notes
 - No fake clients, reviews, ratings or metrics anywhere in the app.
-- Payment: local test gateway by default (simulated), plus an optional Tap Payments sandbox path (automated tests only; no completed sandbox payment captured). No app screen asks for card or bank data.
+- Payment: local test gateway by default (simulated), plus an optional Tap Payments sandbox path (automated tests, plus one sandbox charge on Tap's shared test merchant that reached CAPTURED, run outside the app screens; see docs/evidence). No app screen asks for card or bank data.
 - The reference's photography could not be reused; CC0 photos are credited per file in CREDITS.md. Product names describe what the photo shows.
 - Presentation boards (01, 02, 05, 12, 15) are design-case framing, not app screens.
 

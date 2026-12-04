@@ -1,0 +1,38 @@
+{
+  "id": "chg_TS03A3420261137y4YJ0412804",
+  "object": "charge",
+  "live_mode": false,
+  "status": "CAPTURED",
+  "amount": 38,
+  "currency": "USD",
+  "response": {
+    "code": "000",
+    "message": "Captured"
+  },
+  "reference": {
+    "track": "tck_TS04A3520261137p4RP0412156",
+    "payment": "35042611371215636276",
+    "transaction": "rt_api_2",
+    "order": "rt_api_2",
+    "acquirer": "633811171704",
+    "gateway": "123456789"
+  },
+  "created": null,
+  "card": {
+    "brand": "MASTERCARD",
+    "last_four": "0008",
+    "scheme": "MASTERCARD"
+  },
+  "activities": [
+    {
+      "status": "INITIATED",
+      "amount": 38,
+      "currency": "USD"
+    },
+    {
+      "status": "CAPTURED",
+      "amount": 38,
+      "currency": "USD"
+    }
+  ]
+}

@@ -13,7 +13,7 @@ export class TapGateway implements PaymentGateway {
   readonly label = 'Tap Payments, test mode';
   private o: Required<Omit<Opts, 'fetchImpl'>> & {fetchImpl: typeof fetch};
   constructor(o: Opts) {
-    this.o = {pollMs: 2000, timeoutMs: 5 * 60 * 1000, sleep: ms => new Promise(r => setTimeout(r, ms)), fetchImpl: o.fetchImpl ?? fetch, ...o};
+    this.o = {pollMs: 2000, timeoutMs: 5 * 60 * 1000, sleep: ms => new Promise(r => setTimeout(r, ms)), fetchImpl: o.fetchImpl ?? ((u: any, i?: any) => fetch(u, i)), ...o};
   }
   private async call(path: string, init?: RequestInit): Promise<{status: number; json: any}> {
     const res = await this.o.fetchImpl(this.o.baseUrl.replace(/\/$/, '') + path, {...init, headers: {'Content-Type': 'application/json'}});
