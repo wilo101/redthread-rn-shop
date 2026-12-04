@@ -3,6 +3,9 @@ import {Animated, Easing, Platform, StatusBar, View} from 'react-native';
 import {Auth, Bag, Checkout, Explore, Favs, List, Onboarding, Orders, OrderDetail, Ordered, Product_, Profile} from './src/screens';
 import {Provider, useApp} from './src/store';
 import {totals} from './src/logic';
+import {Linking} from 'react-native';
+import {PAYMENT_API_URL} from './src/config';
+import {TapGateway} from './src/tapGateway';
 import {C, F} from './src/theme';
 import {Ic, T, Tap} from './src/ui';
 
@@ -67,4 +70,5 @@ export function Shell({initial, toast0}: {initial?: Route[]; toast0?: string}) {
     </View>
   );
 }
-export default function App() { return <Provider><Shell /></Provider>; }
+const gateway = PAYMENT_API_URL ? new TapGateway({baseUrl: PAYMENT_API_URL, openUrl: u => Linking.openURL(u)}) : undefined;
+export default function App() { return <Provider gateway={gateway}><Shell /></Provider>; }

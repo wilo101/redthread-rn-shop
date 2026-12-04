@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useRef, useState} from 'react';
 import {ScrollView, TextInput, useWindowDimensions, View} from 'react-native';
 import {byId, CATS, COLOUR_FILTER, Filter, filterCount, filterProducts, firstName, KINDS, lineKey, money, noFilter, PRODUCTS, Product, SIZES, STAGES, totals, validateAddr, validateShip, shipFromAddr, FREE_SHIP, PROMO, SHIP} from './logic';
 import {useApp} from './store';
@@ -391,7 +391,7 @@ const Line = ({l, v, big}: {l: string; v: string; big?: boolean}) => (
 );
 
 export function Checkout({go, back}: Nav) {
-  const {d, order, addAddr, rmAddr, pay, gatewayLabel} = useApp(); const t = totals(d);
+  const {d, order, addAddr, rmAddr, pay, gatewayLabel, gatewayKind} = useApp(); const t = totals(d);
   const [step, setStep] = useState(0);
   const [aid, setAid] = useState<string | null>(d.addresses.find(x => x.def)?.id ?? d.addresses[0]?.id ?? null);
   const [showForm, setShowForm] = useState(!d.addresses.length);
@@ -399,6 +399,7 @@ export function Checkout({go, back}: Nav) {
   const [f, setF] = useState(blank);
   const [errs, setErrs] = useState<Record<string, string>>({});
   const [top, setTop] = useState(''); const [payMsg, setPayMsg] = useState('');
+  const [stage, setStage] = useState(''); const busy = useRef(false);
   const chosen = d.addresses.find(x => x.id === aid) ?? null;
   const saveAddr = () => {
     const e = validateAddr(f); setErrs(e);
@@ -408,9 +409,13 @@ export function Checkout({go, back}: Nav) {
   };
   const place = async () => {
     if (!chosen) { setTop('Pick a delivery address first.'); setStep(0); return; }
-    const c = await pay(totals(d).total, 'rt-' + (d.seq + 1) + '-' + d.bag.length);
-    if (!c.ok) { setTop(c.message); setStep(1); return; }
-    const r = order(shipFromAddr(chosen)); if (r.error) { setTop(r.error); return; } go('ordered', {id: r.id});
+    if (busy.current) return;
+    busy.current = true; setTop('');
+    const labels: Record<string, string> = {creating: 'Starting your payment...', awaiting: 'Waiting for your payment on the Tap page. Come back here when you are done.', confirming: 'Payment received. Saving your order...'};
+    let c;
+    try { c = await pay(totals(d).total, 'rt-' + (d.seq + 1) + '-' + d.bag.length, s => setStage(labels[s] ?? '')); } finally { busy.current = false; setStage(''); }
+    if (!c.ok) { if (c.code === 'declined' || c.code === 'limit') { setPayMsg(c.message); setStep(1); } else setTop(c.message); return; }
+    const r = order(shipFromAddr(chosen)); if (r.error) { setTop(r.error); return; } go('ordered', {id: r.id, ref: gatewayKind === 'tap' ? c.ref : undefined});
   };
   const steps = ['Delivery', 'Payment', 'Review'];
   return (
@@ -469,11 +474,16 @@ export function Checkout({go, back}: Nav) {
           <H size={28}>Choose payment.</H>
           <T style={{color: C.grey, marginTop: 4, marginBottom: 12}}>Choose a payment method.</T>
           <View style={{backgroundColor: C.card, borderRadius: 18, padding: 14, marginBottom: 10, borderWidth: 1.5, borderColor: C.red}}>
-            <T style={{fontFamily: F.bold}}>Test gateway (simulated)</T>
-            <T style={{color: C.grey, fontSize: 12, marginTop: 2}}>{gatewayLabel}. No card is asked for. No real payment provider is connected.</T>
+            {gatewayKind === 'tap' ? (<>
+              <T style={{fontFamily: F.bold}}>Card, via Tap Payments (test mode)</T>
+              <T style={{color: C.grey, fontSize: 12, marginTop: 2}}>You pay on Tap's secure page with a test card (5123 4500 0000 0008, any future expiry, CVV 100). No real money moves and this app never sees card details.</T>
+            </>) : (<>
+              <T style={{fontFamily: F.bold}}>Test gateway (simulated)</T>
+              <T style={{color: C.grey, fontSize: 12, marginTop: 2}}>{gatewayLabel}. No card is asked for. No real payment provider is connected.</T>
+            </>)}
           </View>
-          {['Card payment', 'Apple Pay', 'PayPal'].map(m => (
-            <Tap key={m} onPress={() => setPayMsg(m + ' is not available in this build. No payment provider is connected and no card or account details are ever asked for.')} accessibilityRole="button" accessibilityLabel={m + ', not available'}
+          {['Card payment', 'Apple Pay', 'PayPal'].filter(m => !(gatewayKind === 'tap' && m === 'Card payment')).map(m => (
+            <Tap key={m} onPress={() => setPayMsg(m + ' is not available in this build.')} accessibilityRole="button" accessibilityLabel={m + ', not available'}
               style={{backgroundColor: C.card, borderRadius: 18, padding: 14, marginBottom: 10, borderWidth: 1, borderColor: C.line, opacity: 0.65}}>
               <View style={{...row, justifyContent: 'space-between'}}><T style={{fontFamily: F.bold}}>{m}</T><T style={{color: C.grey, fontSize: 12}}>Not available</T></View>
             </Tap>
@@ -498,7 +508,7 @@ export function Checkout({go, back}: Nav) {
           <View style={{...row, justifyContent: 'space-between', marginTop: 8}}><T style={{fontFamily: F.bold}}>Delivering to {chosen.label}</T><Tap onPress={() => setStep(0)} accessibilityRole="button" accessibilityLabel="Change delivery address"><T style={{color: C.red, fontFamily: F.bold, fontSize: 13}}>Change</T></Tap></View>
           <T style={{color: C.grey, fontSize: 13, marginTop: 4}}>{chosen.name} · {chosen.phone}</T>
           <T style={{color: C.grey, fontSize: 13}}>{[chosen.street, chosen.apt].filter(Boolean).join(', ')}, {chosen.city} {chosen.zip}</T>
-          <T style={{color: C.grey, fontSize: 13, marginTop: 8}}>Standard delivery · {t.shipping ? money(t.shipping) : 'Free'} · Test gateway (simulated)</T>
+          <T style={{color: C.grey, fontSize: 13, marginTop: 8}}>Standard delivery · {t.shipping ? money(t.shipping) : 'Free'} · {gatewayKind === 'tap' ? 'Tap Payments (test mode)' : 'Test gateway (simulated)'}</T>
           <View style={{backgroundColor: C.red, borderRadius: 22, padding: 18, marginTop: 14}}>
             <Line l="Subtotal" v={money(t.subtotal)} />
             {t.discount ? <Line l="Promo" v={`-${money(t.discount)}`} /> : null}
@@ -507,7 +517,8 @@ export function Checkout({go, back}: Nav) {
             <Line l="Total (USD)" v={money(t.total)} big />
           </View>
           {top ? <View style={{marginTop: 12}}><Msg text={top} /></View> : null}
-          <Btn label={`Place order · ${money(t.total)}`} onPress={place} style={{marginTop: 14}} />
+          {stage ? <View style={{marginTop: 12}}><Msg text={stage} /></View> : null}
+          <Btn label={stage ? 'Processing...' : `Place order · ${money(t.total)}`} disabled={!!stage} onPress={place} style={{marginTop: 14}} />
           <Btn label="Back" ghost onPress={() => setStep(1)} style={{marginTop: 10}} />
           <View style={{marginTop: 12}}><Sim /></View>
         </View>
@@ -516,13 +527,13 @@ export function Checkout({go, back}: Nav) {
   );
 }
 
-export function Ordered({go, p}: Nav & {p: {id: string}}) {
+export function Ordered({go, p}: Nav & {p: {id: string; ref?: string}}) {
   return (
     <View style={{flex: 1, backgroundColor: C.red, justifyContent: 'center', padding: 24}}>
       <View style={{backgroundColor: C.cream, borderRadius: 28, padding: 24, alignItems: 'center'}}>
         <View style={{width: 64, height: 64, borderRadius: 32, backgroundColor: C.red, alignItems: 'center', justifyContent: 'center'}}><Ic n="check" c="w" s={30} /></View>
         <H size={28} style={{textAlign: 'center', marginTop: 14}}>Order placed.</H>
-        <T style={{textAlign: 'center', color: C.grey, marginTop: 8}}>Order {p.id} is saved on this device. Nothing was charged and nothing will ship.</T>
+        <T style={{textAlign: 'center', color: C.grey, marginTop: 8}}>{p.ref ? `Order ${p.id} is saved on this device. Payment received through Tap Payments in test mode (reference ${p.ref}). No real money moved and nothing will ship.` : `Order ${p.id} is saved on this device. Nothing was charged and nothing will ship.`}</T>
         <Btn label="Track my order" onPress={() => go('order', {id: p.id})} style={{alignSelf: 'stretch', marginTop: 18}} />
         <Btn label="Keep browsing" ghost onPress={() => go('explore')} style={{alignSelf: 'stretch', marginTop: 10}} />
       </View>

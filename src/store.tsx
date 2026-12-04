@@ -3,14 +3,14 @@ import {Platform} from 'react-native';
 import React, {createContext, useCallback, useContext, useEffect, useMemo, useRef, useState} from 'react';
 import {Provider as ReduxProvider, useSelector} from 'react-redux';
 import {makeStore} from './redux';
-import {ChargeResult, PaymentGateway, TestGateway} from './gateway';
+import {ChargeResult, PayStage, PaymentGateway, TestGateway} from './gateway';
 import {openNativeDb, sqliteStorage} from './db';
 import {addAddress, addRecent, clearRecent, addToBag, advance, applyPromo, Data, moveToFavs, NewAddr, placeOrder, removeAddress, Res, seed, setDefaultAddress, setQty, Ship, signIn, signOut, signUp, toggleFav} from './logic';
 
 export const KEY = 'redthread-study.v1';
 type Storage = {getItem: (k: string) => Promise<string | null>; setItem: (k: string, v: string) => Promise<void>};
 type Ctx = {
-  d: Data; now: Date; ready: boolean; pay: (total: number, key: string) => Promise<ChargeResult>; gatewayLabel: string;
+  d: Data; now: Date; ready: boolean; pay: (total: number, key: string, onStage?: (s: PayStage) => void) => Promise<ChargeResult>; gatewayLabel: string; gatewayKind: 'local' | 'tap';
   signUp: (n: string, e: string, p: string) => string | null; signIn: (e: string, p: string) => string | null; signOut: () => void; markSeen: () => void;
   add: (pid: string, size: string, colour: string) => string | null; qty: (key: string, q: number) => void; fav: (pid: string) => void;
   promo: (c: string) => string | null; order: (s: Ship) => {id?: string; error?: string}; advance: (id: string) => string | null; reset: () => void;
@@ -41,8 +41,8 @@ function Inner({children, clock, storage, initial, gateway, rs}: {children: Reac
   }, [store]);
   const run = (r: Res<string>) => { if (r.ok) { commit(r.data); return null; } return r.error; };
   const api: Ctx = {
-    d, now: clockRef.current(), ready, gatewayLabel: gw.current.label,
-    pay: (total, key) => gw.current.charge({amountMinor: Math.round(total * 100), methodId: 'sample', idempotencyKey: key}),
+    d, now: clockRef.current(), ready, gatewayLabel: gw.current.label, gatewayKind: gw.current.kind,
+    pay: (total, key, onStage) => gw.current.charge({amountMinor: Math.round(total * 100), methodId: 'sample', idempotencyKey: key, onStage}),
     signUp: (n, e, p) => run(signUp(ref.current, n, e, p)), signIn: (e, p) => run(signIn(ref.current, e, p)), signOut: () => commit(signOut(ref.current)), markSeen: () => commit({...ref.current, seen: true}),
     add: (pid, s, c) => run(addToBag(ref.current, pid, s, c)), qty: (k, q) => commit(setQty(ref.current, k, q)), fav: pid => commit(toggleFav(ref.current, pid)),
     promo: c => run(applyPromo(ref.current, c)),

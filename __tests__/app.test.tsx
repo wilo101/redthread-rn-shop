@@ -9,9 +9,9 @@ const NOW = new Date('2026-11-29T10:00:00');
 const user = {name: 'Sam Rivera', email: 'alex@example.com', h: 'x'};
 const text = (r: ReactTestRenderer.ReactTestRenderer) => JSON.stringify(r.toJSON());
 const live: any[] = [];
-async function mount(route: string, p?: any, data: any = {}) {
+async function mount(route: string, p?: any, data: any = {}, gateway?: any) {
   let r!: ReactTestRenderer.ReactTestRenderer;
-  await act(async () => { r = ReactTestRenderer.create(<Provider clock={() => NOW} storage={storage} initial={{...seed(), user, in: true, seen: true, ...data}}><Shell initial={[{n: route, p}]} /></Provider>); });
+  await act(async () => { r = ReactTestRenderer.create(<Provider gateway={gateway} clock={() => NOW} storage={storage} initial={{...seed(), user, in: true, seen: true, ...data}}><Shell initial={[{n: route, p}]} /></Provider>); });
   live.push(r); return r;
 }
 const press = async (r: ReactTestRenderer.ReactTestRenderer, label: string) => { const b = r.root.findAll(n => n.props.accessibilityLabel === label && typeof n.props.onPress === 'function')[0]; if (!b) throw new Error('no button ' + label); await act(async () => { b.props.onPress(); }); };
@@ -105,5 +105,32 @@ describe('featured carousel', () => {
     const add2 = r.root.findAll(n => n.props.testID === 'featured-sweat')[0].findAll(n => n.props.accessibilityLabel === 'Add to bag' && typeof n.props.onPress === 'function')[0];
     await act(async () => { add2.props.onPress(); });
     expect(text(r)).not.toContain('Pick a size first.');
+  });
+
+  describe('Tap gateway in checkout', () => {
+    const addr = {id: 'a1', label: 'Home', name: 'Sam Rivera', phone: '+201000000000', street: '12 Example Street', apt: '', city: 'Cairo', zip: '11511', def: true};
+    const bag = {bag: [{pid: 'tank', size: 'S', colour: 'White', qty: 1}], addresses: [addr]};
+    const gw = (result: any, stages: string[] = []) => ({mode: 'test', kind: 'tap', label: 'Tap Payments, test mode', charge: jest.fn(async (req: any) => { stages.forEach(s => req.onStage && req.onStage(s)); return result; })});
+    it('shows the Tap test-mode payment option', async () => {
+      const r = await mount('checkout', undefined, bag, gw({ok: true, ref: 'chg_1'}));
+      await press(r, 'Continue to payment'); expect(text(r)).toContain('Tap Payments (test mode)'); expect(text(r)).toContain('never sees card details');
+    });
+    it('success: order is saved with the Tap reference', async () => {
+      const g = gw({ok: true, ref: 'chg_TEST123'}); const r = await mount('checkout', undefined, bag, g);
+      await press(r, 'Continue to payment'); await press(r, 'Review order'); await press(r, 'Place order · $38.00');
+      expect(g.charge).toHaveBeenCalledTimes(1); expect(g.charge.mock.calls[0][0].amountMinor).toBe(3800);
+      expect(text(r)).toContain('Order placed.'); expect(text(r)).toContain('chg_TEST123'); expect(text(r)).toContain('test mode');
+    });
+    it('declined: back to payment with the reason and no order', async () => {
+      const r = await mount('checkout', undefined, bag, gw({ok: false, code: 'declined', message: 'The card was declined. You were not charged.'}));
+      await press(r, 'Continue to payment'); await press(r, 'Review order'); await press(r, 'Place order · $38.00');
+      expect(text(r)).toContain('The card was declined'); expect(text(r)).toContain('Choose payment.'); expect(text(r)).not.toContain('Order placed.');
+      expect(JSON.parse(mem['redthread-study.v1'] ?? '{"orders":[]}').orders.length).toBe(0);
+    });
+    it('network error: stays on review so the user can retry', async () => {
+      const r = await mount('checkout', undefined, bag, gw({ok: false, code: 'network', message: 'Could not reach the payment server. You were not charged.'}));
+      await press(r, 'Continue to payment'); await press(r, 'Review order'); await press(r, 'Place order · $38.00');
+      expect(text(r)).toContain('Could not reach the payment server'); expect(text(r)).toContain('Check your order.'); expect(text(r)).toContain('Place order');
+    });
   });
 });
