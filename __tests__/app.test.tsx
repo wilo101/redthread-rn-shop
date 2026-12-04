@@ -19,7 +19,7 @@ const type = async (r: ReactTestRenderer.ReactTestRenderer, id: string, v: strin
 afterEach(async () => { while (live.length) { const r = live.pop(); await act(async () => { r.unmount(); }); } });
 beforeEach(() => { Object.keys(mem).forEach(k => delete mem[k]); });
 describe('screens', () => {
-  it('onboarding shows tagline and the study notice', async () => { const t = text(await mount('onboarding')); expect(t).toContain('Discover your style, own every moment'); expect(t).toContain('Local study build'); });
+  it('onboarding shows tagline and the study notice', async () => { const t = text(await mount('onboarding')); expect(t).toContain('Find pieces you will actually wear'); expect(t).toContain('Local study build'); });
   it('explore greets the user and lists categories', async () => { const t = text(await mount('explore')); expect(t).toContain('Hi, Sam'); expect(t).toContain('Dress for the week.'); expect(t).toContain('Kids'); });
   it('kids category is an honest empty state', async () => { const r = await mount('explore'); await press(r, 'Kids'); expect(text(r)).toContain('Kids is not stocked'); });
   it('favourites empty state', async () => { expect(text(await mount('favs'))).toContain('No favourites yet'); });
@@ -53,15 +53,15 @@ describe('flows', () => {
   });
   it('checkout: three steps, address form validation, payment honesty, then place and track', async () => {
     const d = {bag: [{pid: 'tank', size: 'S', colour: 'White', qty: 1}]}; const r = await mount('checkout', undefined, d);
-    expect(text(r)).toContain('Send it here.'); expect(text(r)).toContain('stored on this device only');
+    expect(text(r)).toContain('Where should it go?'); expect(text(r)).toContain('stored on this device only');
     await press(r, 'Save address'); expect(text(r)).toContain('Enter a street address.'); expect(text(r)).toContain('Please fix the highlighted fields.');
     await type(r, 'addr-phone', '+201000000000'); await type(r, 'addr-street', '12 Example Street'); await type(r, 'addr-city', 'Cairo'); await type(r, 'addr-zip', '11511');
     await press(r, 'Save address'); expect(text(r)).toContain('Default');
-    await press(r, 'Continue to payment'); expect(text(r)).toContain('Your way to pay.');
+    await press(r, 'Continue to payment'); expect(text(r)).toContain('Choose payment.');
     await press(r, 'Card payment, not available'); expect(text(r)).toContain('not available in this build');
-    await press(r, 'Review order'); expect(text(r)).toContain('One last look.'); expect(text(r)).toContain('Delivering to'); expect(text(r)).toContain('12 Example Street');
+    await press(r, 'Review order'); expect(text(r)).toContain('Check your order.'); expect(text(r)).toContain('Delivering to'); expect(text(r)).toContain('12 Example Street');
     await press(r, 'Place order · $38.00');
-    expect(text(r)).toContain('Great style incoming.'); expect(text(r)).toContain('Nothing was charged');
+    expect(text(r)).toContain('Order placed.'); expect(text(r)).toContain('Nothing was charged');
     await press(r, 'Track my order'); expect(text(r)).toContain('Order placed'); await press(r, 'Advance status (simulation)'); expect(text(r)).toContain('Packed  ·  now');
   });
   it('bag: move to wishlist moves the line to favourites', async () => {
