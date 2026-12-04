@@ -65,7 +65,7 @@ export function Onboarding({go}: Nav) {
           <Photo id="hero" style={{width: 230, height: Math.min(300, Math.max(190, height * 0.34))}} />
         </View>
         <View style={{backgroundColor: C.cream, borderRadius: 26, padding: 20, marginTop: -26}}>
-          <H size={22} style={{textAlign: 'center'}}>Discover your style, own every moment</H>
+          <H size={22} style={{textAlign: 'center'}}>Find pieces you will actually wear</H>
           <T style={{textAlign: 'center', color: C.grey, marginTop: 10, marginBottom: 16}}>Explore streetwear picks, save what you love and check out in a few taps.</T>
           <Btn label="Get Started" onPress={() => { markSeen(); go('signup'); }} />
           <Tap onPress={() => { markSeen(); go('signin'); }} accessibilityRole="button" accessibilityLabel="I already have an account" style={{alignItems: 'center', paddingTop: 14, paddingBottom: 4}}>
@@ -206,7 +206,7 @@ function FilterSheet({f, set, close, count}: {f: Filter; set: (f: Filter) => voi
     <View style={{position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(28,12,14,0.55)', justifyContent: 'flex-end', paddingBottom: 74}}>
       <View style={{backgroundColor: C.cream, borderTopLeftRadius: 28, borderTopRightRadius: 28, maxHeight: '100%'}}>
         <ScrollView contentContainerStyle={{padding: 20, paddingBottom: 16}}>
-          <View style={{...row, justifyContent: 'space-between'}}><H size={24}>Make it yours.</H><Circle size={36} onPress={close} label="Close filters"><Ic n="close" s={14} /></Circle></View>
+          <View style={{...row, justifyContent: 'space-between'}}><H size={24}>Narrow it down.</H><Circle size={36} onPress={close} label="Close filters"><Ic n="close" s={14} /></Circle></View>
           <T style={{fontFamily: F.bold, marginTop: 14, marginBottom: 8}}>Size</T>
           <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: 8}}>{SIZES.map(s => <Pill key={s} label={s} on={x.sizes.includes(s)} onPress={() => setX({...x, sizes: tog(x.sizes, s)})} />)}</View>
           <T style={{fontFamily: F.bold, marginTop: 16, marginBottom: 8}}>Price range</T>
@@ -426,7 +426,7 @@ export function Checkout({go, back}: Nav) {
       </View>
       {step === 0 ? (
         <View>
-          <H size={28}>Send it here.</H>
+          <H size={28}>Where should it go?</H>
           <T style={{color: C.grey, marginTop: 4, marginBottom: 12}}>Choose your delivery address. Addresses are stored on this device only.</T>
           {d.addresses.map(a => (
             <Tap key={a.id} onPress={() => setAid(a.id)} accessibilityRole="button" accessibilityLabel={`${a.label} address, ${a.street}, ${a.city}${aid === a.id ? ', selected' : ''}`} accessibilityState={{selected: aid === a.id}}
@@ -443,7 +443,7 @@ export function Checkout({go, back}: Nav) {
           ))}
           {showForm ? (
             <View style={{backgroundColor: C.card, borderRadius: 18, padding: 14, borderWidth: 1, borderColor: C.line, marginBottom: 10}}>
-              <T style={{fontFamily: F.bold, marginBottom: 8}}>A new destination.</T>
+              <T style={{fontFamily: F.bold, marginBottom: 8}}>Add an address.</T>
               <View style={{...row, gap: 8, marginBottom: 8}}>{['Home', 'Studio', 'Other'].map(l => <Pill key={l} label={l} on={f.label === l} onPress={() => setF({...f, label: l})} />)}</View>
               <Field label="Full name" value={f.name} onChange={v => setF({...f, name: v})} error={errs.name} testID="addr-name" />
               <Field label="Phone number" value={f.phone} onChange={v => setF({...f, phone: v})} error={errs.phone} placeholder="+1 (555) 000-0000" testID="addr-phone" />
@@ -466,7 +466,7 @@ export function Checkout({go, back}: Nav) {
       ) : null}
       {step === 1 ? (
         <View>
-          <H size={28}>Your way to pay.</H>
+          <H size={28}>Choose payment.</H>
           <T style={{color: C.grey, marginTop: 4, marginBottom: 12}}>Choose a payment method.</T>
           <View style={{backgroundColor: C.card, borderRadius: 18, padding: 14, marginBottom: 10, borderWidth: 1.5, borderColor: C.red}}>
             <T style={{fontFamily: F.bold}}>Test gateway (simulated)</T>
@@ -487,7 +487,7 @@ export function Checkout({go, back}: Nav) {
       ) : null}
       {step === 2 && chosen ? (
         <View>
-          <H size={28}>One last look.</H>
+          <H size={28}>Check your order.</H>
           <T style={{fontFamily: F.bold, marginTop: 16, marginBottom: 8}}>Your pieces</T>
           {d.bag.map(l => { const p = byId(l.pid); return (
             <View key={lineKey(l)} style={{...row, backgroundColor: C.card, borderRadius: 14, padding: 10, marginBottom: 8, borderWidth: 1, borderColor: C.line}}>
@@ -521,7 +521,7 @@ export function Ordered({go, p}: Nav & {p: {id: string}}) {
     <View style={{flex: 1, backgroundColor: C.red, justifyContent: 'center', padding: 24}}>
       <View style={{backgroundColor: C.cream, borderRadius: 28, padding: 24, alignItems: 'center'}}>
         <View style={{width: 64, height: 64, borderRadius: 32, backgroundColor: C.red, alignItems: 'center', justifyContent: 'center'}}><Ic n="check" c="w" s={30} /></View>
-        <H size={28} style={{textAlign: 'center', marginTop: 14}}>Great style incoming.</H>
+        <H size={28} style={{textAlign: 'center', marginTop: 14}}>Order placed.</H>
         <T style={{textAlign: 'center', color: C.grey, marginTop: 8}}>Order {p.id} is saved on this device. Nothing was charged and nothing will ship.</T>
         <Btn label="Track my order" onPress={() => go('order', {id: p.id})} style={{alignSelf: 'stretch', marginTop: 18}} />
         <Btn label="Keep browsing" ghost onPress={() => go('explore')} style={{alignSelf: 'stretch', marginTop: 10}} />
@@ -534,7 +534,7 @@ export function Favs(nav: Nav) {
   const {d} = useApp(); const items = PRODUCTS.filter(p => d.favs.includes(p.id));
   return (
     <ScrollView contentContainerStyle={PAD} showsVerticalScrollIndicator={false}>
-      <H size={30}>Love it? Save it.</H>
+      <H size={30}>Saved for later.</H>
       <T style={{color: C.grey, marginTop: 4, marginBottom: 14}}>{items.length} saved</T>
       {items.length ? <Grid items={items} nav={nav} /> : <Empty title="No favourites yet" body="Tap the heart on any piece to keep it here." cta="Find something" onCta={() => nav.go('explore')} />}
     </ScrollView>
@@ -580,7 +580,7 @@ export function Orders({go, back}: Nav) {
   return (
     <ScrollView contentContainerStyle={PAD} showsVerticalScrollIndicator={false}>
       <Top back={back} title="My orders" />
-      <H size={28}>Your style, tracked.</H>
+      <H size={28}>Your orders.</H>
       {d.orders.length === 0 ? <Empty title="No orders yet" body="Place a simulated order to see tracking here." cta="Start exploring" onCta={() => go('explore')} /> : d.orders.map(o => (
         <Tap key={o.id} onPress={() => go('order', {id: o.id})} accessibilityRole="button" accessibilityLabel={`Order ${o.id}, ${STAGES[o.stage]}`} style={{...row, backgroundColor: C.card, borderRadius: 18, padding: 12, marginTop: 12, borderWidth: 1, borderColor: C.line}}>
           <View style={{...row}}>{o.lines.slice(0, 3).map((l, i) => <View key={i} style={{marginLeft: i ? -14 : 0, borderWidth: 2, borderColor: C.card, borderRadius: 28}}><Photo id={l.pid} round style={{width: 48, height: 48}} /></View>)}</View>
@@ -598,7 +598,7 @@ export function OrderDetail({back, say, p}: Nav & {p: {id: string}}) {
   return (
     <ScrollView contentContainerStyle={PAD} showsVerticalScrollIndicator={false}>
       <Top back={back} title={o.id} />
-      <H size={26}>Your style, tracked.</H>
+      <H size={26}>Your orders.</H>
       <View style={{backgroundColor: C.card, borderRadius: 20, padding: 16, marginTop: 14, borderWidth: 1, borderColor: C.line}}>
         {STAGES.map((s, i) => (
           <View key={s} style={{...row, alignItems: 'flex-start'}}>
